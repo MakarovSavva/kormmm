@@ -1,54 +1,68 @@
-import Card_photo from './../assets/card.jpg'
-import { useNavigate } from 'react-router-dom';
+import React from 'react';
 import { Link } from 'react-router-dom';
-function catalog() {
-  const products = Array(8).fill(null);
-  const navigate = useNavigate();
-  return (
-
-    <div className="min-h-screen bg-white font-sans text-[#333]">
-     
-
-      <main className="max-w-7xl mx-auto px-4 py-10">
-        <h1 className="text-3xl font-bold mb-8">Каталог товаров</h1>
-        
-        <div className="flex gap-3 mb-10">
-          <button className="px-5 py-2 bg-[#e0f7fa] text-[#00838f] rounded-full text-[13px] font-bold">Все корма</button>
-          <button className="px-5 py-2 bg-gray-100 text-gray-400 rounded-full text-[13px] hover:bg-gray-200 transition-colors">Для кошек</button>
-          <button className="px-5 py-2 bg-gray-100 text-gray-400 rounded-full text-[13px] hover:bg-gray-200 transition-colors">Для собак</button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
-          {products.map((_, i) => (
-            <CatalogCard key={i} />
-          ))}
-        </div>
-      </main>
-
-
-    </div>
-  );
-}
-
-export function CatalogCard() {
-  return (
-    <div className="bg-white rounded-sm flex flex-col items-center p-2 group">
-      <div className="relative w-full mb-3 bg-[#f8f8f8] flex items-center justify-center rounded-md border border-gray-50">
-        <img 
-          src= {Card_photo} 
-          alt="WellWet" 
-          className="h-[85%] object-contain"
-        />
-      </div>
-      <div className="w-full text-left">
-        <h3 className="text-[#333] text-[14px] font-bold">WellWet Holistic</h3>
-        <p className="text-gray-400 text-[11px] mt-1 ">Для собак с чувствительным желудком</p>
-        <button onClick={() => window.location.href = '/Card'} className="w-full mt-4 bg-[#33c9db]  text-white py-2 rounded-md text-[13px] font-medium ">
-          Проверить
-        </button>
-
-      </div>
-    </div>
-  );
-}
-export default catalog;
+import { productImages, defaultProductImage } from './../assets/index';
+/**
+* Компонент каталога товаров
+* Отображает сетку товаров с поддержкой загрузки и пустого состояния
+*/
+const CatalogComponent = ({ products, loading }) => {
+ // ─────────────────────────────────────
+ // Состояние: загрузка (скелетон-карточки)
+ // ─────────────────────────────────────
+ if (loading) {
+ return (
+ <div className="grid grid-cols-4 gap-7">
+ {[...Array(4)].map((_, index) => (
+ <div key={index} className='flex flex-col gap-6 animate-pulse'>
+ <div className='h-70 w-50 bg-gray-200 rounded-lg'></div>
+ <div className='h-8 bg-gray-200 rounded'></div>
+ <div className='h-6 bg-gray-200 rounded'></div>
+ <div className='h-14 bg-gray-200 rounded-xl'></div>
+ </div>
+ ))}
+ </div>
+ );
+ }
+ // ─────────────────────────────────────
+ // Состояние: нет товаров
+ // ─────────────────────────────────────
+ if (!products || products.length === 0) {
+ return (
+ <div className="col-span-4 text-center py-20">
+ <p className="text-xl text-gray-500">Товары не найдены</p>
+ </div>
+ );
+ }
+ // ─────────────────────────────────────
+ // Состояние: успех — рендерим товары
+ // ─────────────────────────────────────
+ return (
+ <div className="grid grid-cols-4 gap-7">
+ {products.map((product) => (
+ <div className='flex flex-col gap-6' key={product.id}>
+ {/* Изображение товара: динамический источник из маппинга или заглушка 
+*/}
+ <img
+ className='h-70 w-50'
+ src={product.image_filename ? productImages[product.image_filename] : 
+defaultProductImage}
+ alt={product.name}
+ />
+ {/* Название товара */}
+ <span className='text-2xl'>{product.name}</span>
+ {/* Краткое описание */}
+ <span className='text-xl text-[#1C1C1E]'>{product.description}</span>
+ {/* Ссылка на страницу товара с hover-эффектом */}
+ <Link
+ to={`/product/${product.id}`}
+ className='text-center text-base bg-[#06B2D3] rounded-xl px-8 py-4 text-white 
+cursor-pointer hover:bg-[#069cd3] transition-colors '
+ >
+ Смотреть
+ </Link>
+ </div>
+ ))}
+ </div>
+ );
+};
+  export default Catalog;
